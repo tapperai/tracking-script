@@ -1,6 +1,9 @@
 homepage: "https://tapper.ai"
 documentation: "https://docs.tapper.ai"
 versions:
+  - sha: 378225b2aba1ef0eb35fd54a37760f1e235b528e
+    changeNotes: |-
+      Makes the template file importable by the Gallery again, so the updates since the first release reach the listing: the "Tapper - Website tag" name, the e-commerce events tag, the tapper.init permission fix and the categories. Same fields, same permissions, existing tags keep working.
   - sha: c810b1758732c2b0d6241f006075e984c0984534
     changeNotes: |-
       The template is now named "Tapper - Website tag", matching the Tapper app. Nothing else changes: same permissions, same fields, existing tags keep working.
