@@ -31,6 +31,7 @@ ___INFO___
 
 
 ___TEMPLATE_PARAMETERS___
+
 [
   {
     "type": "SELECT",
@@ -173,7 +174,10 @@ ___TEMPLATE_PARAMETERS___
     ]
   }
 ]
+
+
 ___SANDBOXED_JS_FOR_WEB_TEMPLATE___
+
 const injectScript = require('injectScript');
 const callInWindow = require('callInWindow');
 const copyFromWindow = require('copyFromWindow');
@@ -421,7 +425,10 @@ if (copyFromWindow('tapper')) {
     'tapper-monitor-script'
   );
 }
+
+
 ___WEB_PERMISSIONS___
+
 [
   {
     "instance": {
@@ -739,8 +746,9 @@ ___WEB_PERMISSIONS___
     "isRequired": true
   }
 ]
-___TESTS___
 
+
+___TESTS___
 
 scenarios:
 - name: Loads the bundle and calls tapper.init with the Public Key
@@ -1272,6 +1280,8 @@ scenarios:
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
 setup: ''
+
+
 ___NOTES___
 
 Created on 15/05/2026, 17:07:01
