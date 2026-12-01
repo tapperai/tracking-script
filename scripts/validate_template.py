@@ -34,6 +34,19 @@ bug BEFORE the Community Template Gallery picks up a commit:
      change that never reaches metadata.yaml never reaches the Gallery (the
      2026-06-27 grant fix sat on main for three months that way).
 
+  7. FILE FORMAT the Gallery importer reads (a version that fails to parse
+     never replaces the listing, and the Status page says only "Failed to
+     parse the TPL content please re-export from the template editor"):
+       - the file starts with the UTF-8 byte order mark, has no carriage
+         returns, and holds the seven sections once each, in the template
+         editor's order, spaced as the editor writes them (three line breaks
+         before a marker, two after, three at the end of the file);
+       - ___TESTS___ is the YAML subset the editor writes. A scenario name
+         with ": " or " #" in it must be quoted (an unquoted one is invalid
+         YAML: 16 scenario names shipped that way). Checked line by line with
+         the standard library; when PyYAML is installed the section is also
+         parsed with it.
+
 All JS scans run on the sandboxed JS with // and /* */ comments stripped, so
 a path, API or URL that appears only in a comment is ignored.
 
@@ -140,6 +153,92 @@ def strip_js_comments(js):
     return "".join(out)
 
 
+SECTION_ORDER = [
+    "TERMS_OF_SERVICE", "INFO", "TEMPLATE_PARAMETERS",
+    "SANDBOXED_JS_FOR_WEB_TEMPLATE", "WEB_PERMISSIONS", "TESTS", "NOTES",
+]
+MARKER_RE = re.compile(r"^___([A-Z_]+)___$", flags=re.M)
+PLAIN_START_BAD = set("-?:,[]{}#&*!|>'\"%@`")
+
+
+def check_file_format(content):
+    """The shape of the file itself (item 7 in the module docstring)."""
+    failures = []
+    if not content.startswith("\ufeff___TERMS_OF_SERVICE___"):
+        failures.append("template.tpl must start with the UTF-8 byte order mark and ___TERMS_OF_SERVICE___")
+    if "\r" in content:
+        failures.append("template.tpl contains carriage returns (CRLF); the editor writes LF only")
+    body = content.replace("\ufeff", "", 1)
+    found = [m.group(1) for m in MARKER_RE.finditer(body)]
+    if found != SECTION_ORDER:
+        failures.append(f"section markers are {found}; the template editor writes exactly {SECTION_ORDER}, once each, in that order")
+        return failures
+    for m in MARKER_RE.finditer(body):
+        before = body[max(0, m.start() - 4):m.start()]
+        after = body[m.end():m.end() + 3]
+        if m.start() and not (before.endswith("\n\n\n") and not before.startswith("\n\n\n\n")):
+            failures.append(f"___{m.group(1)}___ must follow its section after exactly two blank lines (as the editor exports it)")
+        if not (after.startswith("\n\n") and not after.startswith("\n\n\n")):
+            failures.append(f"___{m.group(1)}___ must be followed by exactly one blank line (as the editor exports it)")
+    if not body.endswith("\n\n\n") or body.endswith("\n\n\n\n"):
+        failures.append("template.tpl must end with the three line breaks the editor writes after ___NOTES___")
+    return failures
+
+
+def check_tests_yaml(tests):
+    """___TESTS___ must be the YAML the editor writes: `scenarios:`, then per
+    scenario `- name: <scalar>` and `  code: |-` plus an indented block, then
+    `setup: ...`. Standard library only; PyYAML, when installed, parses it too."""
+    failures = []
+    in_block = False
+    names = 0
+    codes = 0
+    for n, line in enumerate(tests.split("\n"), 1):
+        if in_block:
+            if line == "" or line.startswith("    "):
+                continue
+            in_block = False
+        if line in ("", "scenarios:") or re.match(r"^setup: ", line):
+            continue
+        if line == "  code: |-":
+            in_block = True
+            codes += 1
+            continue
+        m = re.match(r"^- name: (.+)$", line)
+        if not m:
+            failures.append(f"___TESTS___ line {n} is not `scenarios:`, `- name: ...`, `  code: |-`, a code line or `setup:`: {line[:70]!r}")
+            continue
+        names += 1
+        v = m.group(1)
+        if v[0] == "'":
+            ok = re.fullmatch(r"'(?:[^']|'')*'", v) is not None
+        elif v[0] == '"':
+            ok = re.fullmatch(r'"(?:[^"\\]|\\.)*"', v) is not None
+        else:
+            ok = v[0] not in PLAIN_START_BAD and ": " not in v and " #" not in v and not v.endswith(":")
+        if not ok:
+            failures.append(
+                f"___TESTS___ line {n}: scenario name is invalid YAML as written (quote it with single "
+                f"quotes, doubling any '): {v[:70]!r}"
+            )
+    if names == 0 or names != codes:
+        failures.append(f"___TESTS___ has {names} scenario name(s) and {codes} code block(s); each scenario needs both")
+    try:
+        import yaml  # optional: not part of the standard library
+    except ImportError:
+        yaml = None
+    if yaml is not None:
+        try:
+            doc = yaml.safe_load(tests)
+            scenarios = doc["scenarios"]
+            bad = [s for s in scenarios if not (isinstance(s.get("name"), str) and isinstance(s.get("code"), str))]
+            if bad:
+                failures.append(f"___TESTS___ parses, but {len(bad)} scenario(s) lack a text name or code")
+        except Exception as e:  # noqa: BLE001
+            failures.append(f"___TESTS___ is not valid YAML: {str(e).splitlines()[0]}")
+    return failures
+
+
 def split_sections(content):
     parts = re.split(r"^___([A-Z_]+)___$", content, flags=re.M)
     sections = {}
@@ -152,6 +251,17 @@ def validate(content, label):
     """Return a list of failures for one template's text (prints OK lines)."""
     failures = []
     sections = split_sections(content)
+
+    # 0. the file's own shape and the ___TESTS___ YAML.
+    fmt = check_file_format(content)
+    failures += fmt
+    if "TESTS" in sections:
+        tf = check_tests_yaml(sections["TESTS"])
+        failures += tf
+        if not tf:
+            print("OK   ___TESTS___ is the YAML the editor writes")
+    if not fmt:
+        print("OK   file format: byte order mark, LF, seven sections in editor order and spacing")
 
     # 1. JSON sections parse.
     json_sections = {}

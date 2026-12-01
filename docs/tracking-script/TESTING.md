@@ -44,6 +44,14 @@ node scripts/run_template_tests.mjs template.tpl
    in a comment neither satisfies a grant nor justifies one.
 6. (`--metadata`) the first `sha` in `metadata.yaml` (the version the Gallery
    serves) is an ancestor of HEAD and carries this exact `template.tpl`.
+7. The file's own shape, which the Gallery importer reads: UTF-8 byte order
+   mark, LF line ends, the seven sections once each in the template editor's
+   order and spacing, and `___TESTS___` as valid YAML. A scenario name holding
+   `: ` or ` #` must be quoted; the stdlib line check catches that, and PyYAML
+   parses the section as well when it is installed. A version that fails this
+   never replaces the listing: its Status page row (Gallery sidebar, "Status")
+   reads "Failed to parse the TPL content please re-export from the template
+   editor", and the Gallery record carries `updateError: 5` on that version.
 
 Exits non-zero on any failure — this is the check that would have caught an
 empty/missing `access_globals` grant before Google's Community Template
