@@ -11,10 +11,10 @@ No deploy job. The GTM Gallery serves the `template.tpl` of the commit named by 
 Local command: `node scripts/test-changed.mjs` (`-- --list`, `-- --base <ref>`): validates the template and runs its tests, prints the `Tests: local (...)` trailer. CI runs the same validation on every ready PR (`Validate template.tpl (pre-deploy gate)`, about 10 s); the ruleset on `main` is disabled, so never merge on red. Detail: `docs/tracking-script/ENVIRONMENT_SPINUP.md`.
 
 ## Fleet rules (full text: umbrella `CLAUDE.md`)
-PRs target `main`; no dev branch, nothing promotes. Identity, review gate, approval gate and the config standard come from the umbrella file. Testing: record `Tests: local (<cmd>)` or `Tests: skip (<reason>)` as the last paragraph of the commit AND the PR description.
+PRs target `main`; no dev branch, nothing promotes. Identity, review gate, approval gate and the config standard come from the umbrella file. The `Tests:` line is the root index's "Shipping".
 
 ## Customer copy
-Copy SELLS: confident and plain; no "not available / planned / next / yet" disclaimers, no internals. One sales-wide platform list: Google, Meta, TikTok, Microsoft/Bing, LinkedIn, Snapchat, Apple.
+The root index's Product rules apply (copy sells, one sales-wide platform list). The template's field labels and help text are customer copy.
 
 ## Docs
 Skill `docs-rule`. Pages (old layout): `docs/tracking-script/SPEC.md` (template, permissions, release), `docs/ecommerce-events/SPEC.md` (the e-commerce tag), `docs/tracking-script/TESTING.md` (validator, `___TESTS___`, manual GTM Preview check), `docs/tracking-script/ENVIRONMENT_SPINUP.md` (CI and Gallery mechanics). New choices go in `docs/decisions/NNNN-title.md`. `docs/BACKLOG.md` is the living list of asks: capture a new ask BEFORE starting; when it ships delete the row (the git log is the record); unverified code goes under `## P0 - needs verification`.
