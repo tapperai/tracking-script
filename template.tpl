@@ -56,7 +56,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "pk",
     "displayName": "Public Key",
     "simpleValueType": true,
-    "help": "Your Tapper Public Key from the Tapper dashboard (Settings → Public Key). Starts with \"pk_live_\" or \"pk_test_\".",
+    "help": "Your Tapper Public Key from the Tapper dashboard (Settings > Public Key). Starts with \"pk_live_\" or \"pk_test_\".",
     "valueValidators": [
       {
         "type": "NON_EMPTY"
@@ -823,7 +823,7 @@ scenarios:
     mock('injectScript', (url, onSuccess) => { onSuccess(); });
     runCode({ pk: 'pk_test_123456789', tagType: 'monitor', ecommercePlatform: 'none' });
     assertApi('callInWindow').wasCalledWith('tapper.init', 'pk_test_123456789');
-- name: E-commerce tag: add_to_cart reads the data layer at fire time and calls tapper.track with the full GA4 fields
+- name: 'E-commerce tag: add_to_cart reads the data layer at fire time and calls tapper.track with the full GA4 fields'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -859,7 +859,7 @@ scenarios:
     assertApi('callInWindow').wasCalledWith('tapper.track', 'add_to_cart', trackedPurchase);
     assertApi('callInWindow').wasNotCalledWith('tapper.push', 59.8, 'EUR', 'T-1001');
     assertApi('gtmOnSuccess').wasCalled();
-- name: E-commerce tag: purchase calls tapper.track AND records the conversion like the conversion template
+- name: 'E-commerce tag: purchase calls tapper.track AND records the conversion like the conversion template'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -895,7 +895,7 @@ scenarios:
     assertApi('callInWindow').wasCalledWith('tapper.track', 'purchase', trackedPurchase);
     assertApi('callInWindow').wasCalledWith('tapper.push', 59.8, 'EUR', 'T-1001');
     assertApi('gtmOnSuccess').wasCalled();
-- name: E-commerce tag: extra fields and the customer's e-mail and phone go only as push arguments 4 and 5, never into tapper.track
+- name: 'E-commerce tag: extra fields and the customer''s e-mail and phone go only as push arguments 4 and 5, never into tapper.track'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -931,7 +931,7 @@ scenarios:
       additionalFields: [{ name: 'lead_type', value: 'shop' }, { name: 'empty', value: '' }] });
     assertApi('callInWindow').wasCalledWith('tapper.track', 'purchase', trackedPurchase);
     assertApi('callInWindow').wasCalledWith('tapper.push', 59.8, 'EUR', 'T-1001', { lead_type: 'shop' }, { email: 'ann@example.com', phone: hash });
-- name: E-commerce tag: the e-mail alone goes as the 5th argument with the 4th empty
+- name: 'E-commerce tag: the e-mail alone goes as the 5th argument with the 4th empty'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -964,7 +964,7 @@ scenarios:
     layer('purchase', purchase);
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce', recordPurchase: true, email: 'ann@example.com' });
     assertApi('callInWindow').wasCalledWith('tapper.push', 59.8, 'EUR', 'T-1001', undefined, { email: 'ann@example.com' });
-- name: E-commerce tag: Record purchases as conversions OFF sends the event only
+- name: 'E-commerce tag: Record purchases as conversions OFF sends the event only'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -999,7 +999,7 @@ scenarios:
     assertApi('callInWindow').wasCalledWith('tapper.track', 'purchase', trackedPurchase);
     assertApi('callInWindow').wasNotCalledWith('tapper.push', 59.8, 'EUR', 'T-1001', undefined, { email: 'ann@example.com' });
     assertApi('callInWindow').wasNotCalledWith('tapper.push', 59.8, 'EUR', 'T-1001');
-- name: E-commerce tag: the same order id is sent once (a reloaded thank-you page, a second trigger)
+- name: 'E-commerce tag: the same order id is sent once (a reloaded thank-you page, a second trigger)'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1044,7 +1044,7 @@ scenarios:
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce', recordPurchase: true });
     assertThat(pushes).isStrictlyEqualTo(2);
     assertThat(tracks).isStrictlyEqualTo(2);
-- name: E-commerce tag: an ecommerce object left over from a different event is ignored
+- name: 'E-commerce tag: an ecommerce object left over from a different event is ignored'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1083,7 +1083,7 @@ scenarios:
     layer('begin_checkout', { value: 5, currency: 'EUR', items: [{ item_id: 'NEW' }] });
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce' });
     assertApi('callInWindow').wasCalledWith('tapper.track', 'begin_checkout', { value: 5, currency: 'EUR', items: [{ item_id: 'NEW' }] });
-- name: E-commerce tag: an amount without a currency is not sent to tapper.track, but the conversion keeps the value
+- name: 'E-commerce tag: an amount without a currency is not sent to tapper.track, but the conversion keeps the value'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1103,7 +1103,7 @@ scenarios:
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce', recordPurchase: true });
     assertApi('callInWindow').wasCalledWith('tapper.track', 'purchase', { transaction_id: 'T-77', items: [{ item_id: 'A' }] });
     assertApi('callInWindow').wasCalledWith('tapper.push', 30, undefined, 'T-77');
-- name: E-commerce tag: a purchase with no value records a plain conversion
+- name: 'E-commerce tag: a purchase with no value records a plain conversion'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1122,7 +1122,7 @@ scenarios:
     layer('purchase', { transaction_id: 'T-78', items: [{ item_id: 'A' }] });
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce', recordPurchase: true });
     assertApi('callInWindow').wasCalledWith('tapper.push', 1);
-- name: E-commerce tag: before the script has loaded the loader stub's buffer takes the call
+- name: 'E-commerce tag: before the script has loaded the loader stub''s buffer takes the call'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1155,7 +1155,7 @@ scenarios:
     layer('add_to_cart', purchase);
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce' });
     assertApi('callInWindow').wasCalledWith('tapper.push', ['track', 'add_to_cart', trackedPurchase]);
-- name: E-commerce tag: loads the script and initialises it when it is not on the page yet
+- name: 'E-commerce tag: loads the script and initialises it when it is not on the page yet'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1177,7 +1177,7 @@ scenarios:
     assertApi('callInWindow').wasCalledWith('tapper.init', 'pk_test_123456789');
     assertApi('callInWindow').wasCalledWith('tapper.track', 'view_cart', { value: 1, currency: 'EUR' });
     assertApi('gtmOnSuccess').wasCalled();
-- name: E-commerce tag: an event name outside the vocabulary sends nothing
+- name: 'E-commerce tag: an event name outside the vocabulary sends nothing'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1198,7 +1198,7 @@ scenarios:
     assertApi('callInWindow').wasNotCalled();
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
-- name: E-commerce tag: the Event name field overrides the data layer's event
+- name: 'E-commerce tag: the Event name field overrides the data layer''s event'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1217,7 +1217,7 @@ scenarios:
     layer('gtm.js', { items: [{ item_id: 'A' }] });
     runCode({ pk: 'pk_test_123456789', tagType: 'ecommerce', eventName: 'View_Item' });
     assertApi('callInWindow').wasCalledWith('tapper.track', 'view_item', { items: [{ item_id: 'A' }] });
-- name: E-commerce tag: a script load failure reports gtmOnFailure and sends nothing
+- name: 'E-commerce tag: a script load failure reports gtmOnFailure and sends nothing'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1239,7 +1239,7 @@ scenarios:
     assertApi('callInWindow').wasNotCalled();
     assertApi('gtmOnFailure').wasCalled();
     assertApi('gtmOnSuccess').wasNotCalled();
-- name: E-commerce tag: every window and storage call is permitted (callInWindow, copyFromWindow, localStorage NOT mocked)
+- name: 'E-commerce tag: every window and storage call is permitted (callInWindow, copyFromWindow, localStorage NOT mocked)'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
@@ -1259,7 +1259,7 @@ scenarios:
     runCode({ pk: 'pk_live_abc123', tagType: 'ecommerce', recordPurchase: true });
     assertApi('gtmOnSuccess').wasCalled();
     assertApi('gtmOnFailure').wasNotCalled();
-- name: E-commerce tag: the data layer reads are permitted (copyFromDataLayer NOT mocked)
+- name: 'E-commerce tag: the data layer reads are permitted (copyFromDataLayer NOT mocked)'
   code: |-
     const localStorage = require('localStorage');
     const templateStorage = require('templateStorage');
