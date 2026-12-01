@@ -6,7 +6,7 @@ Monitor your Google Ads, Meta Ads, and TikTok Ads traffic for invalid clicks usi
 
 1. Import this template into your GTM workspace via the **Community Template Gallery**.
 2. Create a new tag using the **Tapper - Website tag** template.
-3. Enter your **Public Key** from the [Tapper dashboard](https://tapper.ai) (Settings → Public Key).
+3. Enter your **Public Key** from the [Tapper dashboard](https://tapper.ai) (Settings > Public Key).
 4. Set the trigger to **All Pages**.
 5. Publish your container.
 
