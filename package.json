@@ -1,0 +1,12 @@
+{
+  "name": "tapper-tracking-script",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tapper - Tracking Script GTM Community Template. Dev tooling only: the shipped artifact is template.tpl.",
+  "scripts": {
+    "test:selector": "vitest run scripts/test-changed.test.mjs"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  }
+}
