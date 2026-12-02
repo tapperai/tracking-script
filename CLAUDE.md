@@ -18,3 +18,5 @@ The root index's Product rules apply (copy sells, one sales-wide platform list).
 
 ## Docs
 Skill `docs-rule`. Pages (old layout): `docs/tracking-script/SPEC.md` (template, permissions, release), `docs/ecommerce-events/SPEC.md` (the e-commerce tag), `docs/tracking-script/TESTING.md` (validator, `___TESTS___`, manual GTM Preview check), `docs/tracking-script/ENVIRONMENT_SPINUP.md` (CI and Gallery mechanics). New choices go in `docs/decisions/NNNN-title.md`. `docs/BACKLOG.md` is the living list of asks: capture a new ask BEFORE starting; when it ships delete the row (the git log is the record); unverified code goes under `## P0 - needs verification`.
+
+Engineering standard (what is used where, patterns, docs, order of work): loop `docs/engineering-standard/STANDARD.md`.
