@@ -60,7 +60,7 @@ execution environment.
   older PR run.
 - Steps: checkout, then `python3 scripts/validate_template.py template.tpl
   --metadata metadata.yaml` and `node scripts/run_template_tests.mjs
-  template.tpl` (pure stdlib, no network, no secrets, no npm install).
+  template.tpl` (pure stdlib, no network, no secrets), then the Custom HTML scenarios, the GTM import-file check and the leak guard (plain node). The last two steps are `npm ci --ignore-scripts` (public registry, no token) and `npx vitest run scripts/test-changed.test.mjs`, the one vitest file.
 - **The "deploy" is the `versions` list in `metadata.yaml`**: the Gallery serves the `template.tpl` of the commit named by its FIRST `sha` (newest first; Google picks up a new entry in typically 2-3 days). A push to `main` that changes `template.tpl` without a new first `metadata.yaml` entry reaches no customer. Imported templates never auto-update: each container that imported the template must accept the update and publish. CI does not push anywhere; there is no deploy job, container image or release artifact.
 
 ## Cross-Repo Sync Scripts
