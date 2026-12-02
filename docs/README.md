@@ -14,3 +14,5 @@
 
 See also [`tracking-script/TESTING.md`](tracking-script/TESTING.md) and
 [`tracking-script/ENVIRONMENT_SPINUP.md`](tracking-script/ENVIRONMENT_SPINUP.md).
+
+Decision records: [`decisions/`](decisions/) (0001 a release is a metadata entry and a merge commit).
