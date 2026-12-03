@@ -1,6 +1,6 @@
 # tracking-script
 
-Single-file GTM Community Template (`template.tpl`): injects `https://monitor.tapper.ai/bundle.js` and calls `tapper.init(pk)`, with `access_globals` execute granted on the exact key `tapper.init`. No build, no package.json.
+Single-file GTM Community Template (`template.tpl`): injects `https://monitor.tapper.ai/bundle.js` and calls `tapper.init(pk)`, with `access_globals` execute granted on the exact key `tapper.init`. No build. `package.json` holds one devDependency, `vitest` (exact pin), which only runs `scripts/test-changed.test.mjs`; the template and its validation are plain python3 and node.
 
 **PUBLIC repo.** No customer names, counts, rates, domains, internal table or dataset names, or quotes from people in any commit, PR, issue, comment or doc. Technical change only; the why and evidence go in a private repo. GitHub keeps every earlier revision of a PR or comment body, so get it right the first time. Never put an internal hostname, project id or instance name in a file, commit message, PR or issue. `scripts/leak-guard/` (a byte-identical copy of the design-system canon) runs over the checkout in the required validation job with `--redact`.
 
