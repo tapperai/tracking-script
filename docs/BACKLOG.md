@@ -26,8 +26,6 @@ them. Each item should have enough context to pick up cold.)
 
 - 2026-11-03: **E-commerce events tag (BUILT, import files not yet imported into a live GTM account).** The template got a second tag type (docs/ecommerce-events/SPEC.md), a Custom HTML fallback and two ready import files. To close: import into a test container, fire each trigger in Preview, read the events in the Tapper app; then Google lists the new first sha of metadata.yaml in the Gallery (typically 2-3 days).
 
-- **2026-10-17: CI standard (no test gate on merges) live.** `tests.yml` holds the test set (mode `CI_GATE_MODE`), `test-batch.yml` runs it every 10 merges, nightly and on demand and bisects a red batch. Ruleset `required-checks` (id 25124315) names `CI gate` and the pre-deploy check but is DISABLED (read 2026-10-20), so neither is required on `main`; decide whether it should be enforced. The batch and nightly runs on `main` were green on 2026-10-19 and 2026-10-20.
-
 (Implemented somewhere in the build but the user hasn't manually seen it work.
 Walk through each one before claiming done.)
 
