@@ -42,16 +42,13 @@ execution environment.
 
 ## CI/CD
 
-- Trigger (CI standard 2026-10-17): a ready PR to `main` (`opened`,
-  `synchronize`, `reopened`, `ready_for_review`; a `ci:` label acts through
-  `ci-label.yml`, which dispatches `tests.yml`) and the test
-  batch (`test-batch.yml`: every `CI_BATCH_SIZE` merges, nightly, on demand;
-  a red batch is bisected to the guilty merge). Draft PRs run nothing. There
-  is no merge queue and no push run.
+- Trigger: a ready PR to `main` (`opened`, `synchronize`, `reopened`,
+  `ready_for_review`). GitHub starts no other test run: no dispatch, no label
+  run, no nightly. Draft PRs run nothing. There is no merge queue and no push run.
 - Checks: `Validate template.tpl (pre-deploy gate)`, the job name, which runs
   on every ready PR in every gate mode (about 10 seconds; it stops a broken
-  template before it lands), and `CI gate`, which follows the Actions variable
-  `CI_GATE_MODE` (skipped under `NONE`, which counts as passing). Ruleset
+  template before it lands), and `CI gate`, which is always skipped (a PR run
+  is mode `NONE`). Ruleset
   `required-checks` (id 25124315) names both for `main` but has been DISABLED
   since 2026-10-17, so GitHub requires neither today: do not merge on a red
   pre-deploy check. Never rename either.
@@ -89,17 +86,15 @@ Not applicable: there is no running infrastructure to tear down. To recover from
 ## Verification
 
 - `python3 scripts/validate_template.py template.tpl` exits `0`.
-- The `Validate template.tpl (pre-deploy gate)` check is green on the PR
-  (and on the latest test-batch run on `main`).
+- The `Validate template.tpl (pre-deploy gate)` check is green on the PR.
 - Manual GTM Preview check — see `TESTING.md` §3.
 
 ## Files
 
-- `.github/workflows/tests.yml` (+ `test-batch.yml`) -- the only "infrastructure" this repo
+- `.github/workflows/tests.yml` -- the only "infrastructure" this repo
   has: the CI described above.
 - `scripts/validate_template.py` -- the validator that gate runs.
 
 ## CI detail (moved from CLAUDE.md)
-CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) on every ready PR next to `CI gate` (mode from `CI_GATE_MODE`); `test-batch.yml` batches and bisects; `ci-label.yml` maps the `ci:` labels. The ruleset on `main` is disabled, so a red check does not lock the button: never merge on red. Local command: `node scripts/test-changed.mjs` runs `python3 scripts/validate_template.py template.tpl --metadata metadata.yaml` (needs full git history) and `node scripts/run_template_tests.mjs template.tpl` unless the change is prose only.
-Time window (batch): a due batch waits until the newest batch on the branch started `CI_BATCH_MIN_INTERVAL_MIN` (default 60; `0` turns it off) minutes ago, unless `CI_BATCH_MAX` (default 32, equal to the bisect's `BISECT_MAX_MERGES` in `tests.yml`) merges are waiting. The AFFECTED `base` is the newest PASSED `(batch)`, `(batch-affected)` or `(nightly)` run on the branch's first-parent line; a red `batch-affected` run is bisected from its own `base`. Local test (no network, a fake `gh`): `bash .github/scripts/ci/batch-trigger.test.sh`.
+CI: `.github/workflows/tests.yml`, job `Validate template.tpl (pre-deploy gate)` (about 10 s) on every ready PR next to `CI gate` (always skipped). It is the only test run GitHub starts. The ruleset on `main` is disabled, so a red check does not lock the button: never merge on red. Local command: `node scripts/test-changed.mjs` runs `python3 scripts/validate_template.py template.tpl --metadata metadata.yaml` (needs full git history) and `node scripts/run_template_tests.mjs template.tpl` unless the change is prose only.
 Gallery check: read `versions[0].sha` and `permission` from the Gallery API for owner `tapperai`, template `tracking-script` (`https://tagmanager.google.com/api/gallery/owners/tapperai/templates/tracking-script`, drop its first line). `docs/BACKLOG.md` (P0 needs verification) says whether the `tapper.init` permission fix has reached the Gallery.
