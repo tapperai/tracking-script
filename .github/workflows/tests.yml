@@ -47,9 +47,31 @@ jobs:
       # LEAK GUARD: this repo is PUBLIC, so nothing in it may carry an internal name (project ids,
       # instance names, a tapper.ai host that is not on the public list). Plain node over the checkout, about a second,
       # inside this already-required job (no new workflow, no new billed minute). --redact keeps the matched text out of
-      # this public log. Canon of the script and its lists: design-system scripts/leak-guard.
+      # this public log. The script and the host allowlist are vendored here (canon: design-system scripts/leak-guard).
+      # The RULES are not in this repo: they come from the repo secret LEAK_DENYLIST_ENC, written to the file the script
+      # reads for this step only and removed after it. Fail closed: no secret on a PR from this repo is a red step.
+      # A PR from a fork gets no secret from GitHub, so the step says so and skips; a maintainer's own branch runs it.
       - name: Leak guard (public repo, no internal name)
-        run: node scripts/leak-guard/leak-guard.mjs --redact .
+        env:
+          LEAK_DENYLIST_ENC: ${{ secrets.LEAK_DENYLIST_ENC }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          rules=scripts/leak-guard/leak-denylist.enc.json
+          if git ls-files --error-unmatch "$rules" >/dev/null 2>&1; then
+            echo "::error::the leak guard rules are committed; they live in the repo secret only"
+            exit 1
+          fi
+          if [ -z "$LEAK_DENYLIST_ENC" ]; then
+            if [ "$FROM_FORK" = "true" ]; then
+              echo "::notice::pull request from a fork: no secret, the leak guard does not run here"
+              exit 0
+            fi
+            echo "::error::secret LEAK_DENYLIST_ENC is not set: the leak guard cannot run"
+            exit 1
+          fi
+          trap 'rm -f "$rules"' EXIT
+          printf '%s' "$LEAK_DENYLIST_ENC" > "$rules"
+          node scripts/leak-guard/leak-guard.mjs --redact .
       # The only npm step: vitest (a devDependency, exact pin) runs the selector test. The template and its
       # validation stay plain python3 and node. --ignore-scripts: no install script runs; public registry, no token.
       - name: Install the test runner (vitest, from package-lock.json)

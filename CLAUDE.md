@@ -14,8 +14,10 @@ The template and its validation are plain python3 and node.
 
 GitHub keeps every earlier revision of a PR or comment body. So get it right the first time.
 Never put an internal hostname, project id or instance name in a file, commit message, PR or issue.
-`scripts/leak-guard/` is a byte-identical copy of the design-system canon.
+`scripts/leak-guard/` is a byte-identical copy of the design-system canon, minus its rules file.
 It runs over the checkout in the required validation job with `--redact`.
+The rules are never committed here (the file is in `.gitignore`). CI reads them from the repo secret `LEAK_DENYLIST_ENC`.
+To run the guard locally, copy the rules file from design-system into `scripts/leak-guard/`. Never commit it.
 
 ## Release
 No deploy job. The GTM Gallery serves the `template.tpl` of one commit, not HEAD.
