@@ -34,7 +34,7 @@ The GTM Community Template now has two tag types (the field **What should this t
 ## Rules the tag keeps (each a scenario in `___TESTS___`)
 
 - **Every event sends its own values.** Google's rule is to push `ecommerce: null` before each e-commerce event. If a page does not, the previous event's object is still in the data layer: an `ecommerce` object identical to the one the previous, DIFFERENTLY named event used is ignored, and the event goes out with its name only. (Cost: an add_to_cart followed on the same page by a begin_checkout that pushes the identical object loses that begin_checkout's items. Push `ecommerce: null` and the new object to keep them.)
-- **An amount rides only with its currency** in `tapper.track`. The purchase conversion keeps a value without a currency (the ad account's currency is used), like the conversion tag.
+- Without a currency, `tapper.track` omits the amount. With purchase recording on, `tapper.push` receives the valid positive amount and `undefined` for currency.
 - **One order id is one purchase.** A `transaction_id` this browser already sent (`localStorage` key `tapper_ecom_orders`, the last 20) is skipped for both the event and the conversion, so a reloaded thank-you page or a second trigger does not double. Server-side keying of a browser conversion on its order id was NOT found in back-end (the dedupe there is on the visitor and the exact time), so this client rule is the one that holds.
 - **A purchase with no usable value** records a plain conversion (`tapper.push(1)`), the conversion tag's legacy behaviour.
 - **Before the script has loaded** (`window.tapper` is the loader stub array) the call goes into the stub's buffer as `["track", name, params]`; the script drains it at init.
